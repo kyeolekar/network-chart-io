@@ -4,7 +4,9 @@ Generate network diagrams from CSV connection data. Outputs draw.io XML + SVG. Z
 
 ## Quick start
 
-Open `index.html` in any browser — drop a CSV or click "Try with sample data." Works offline.
+**Live:** [kyeolekar.github.io/network-chart-io](https://kyeolekar.github.io/network-chart-io/)
+
+Or open `index.html` locally — drop a CSV or click "Try with sample data." Works offline.
 
 ## CSV format
 
