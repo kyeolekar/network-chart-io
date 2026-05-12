@@ -8,8 +8,8 @@ const NODE_RX = 10;
 const PADDING = 60;
 const LEGEND_W = 200;
 const LEGEND_H = 140;
-const SVG_W = 1050;
-const SVG_H = 750;
+const SVG_W = 1200;
+const SVG_H = 900;
 
 function xmlEscape(text: string): string {
   return text

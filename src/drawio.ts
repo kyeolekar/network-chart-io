@@ -13,8 +13,8 @@ function xmlEscape(text: string): string {
 const NODE_W = 140;
 const NODE_H = 70;
 const MARGIN = 40;
-const CANVAS_W = 1000;
-const CANVAS_H = 750;
+const CANVAS_W = 1200;
+const CANVAS_H = 900;
 
 function toCanvas(
   x: number,

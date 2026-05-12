@@ -151,12 +151,12 @@ export function springLayout(g: Graph, options: LayoutOptions = {}): Map<string,
 
   if (n === 0) return positions;
 
-  const iterations = options.iterations ?? 50;
+  const iterations = options.iterations ?? 100;
   const seed = options.seed ?? 42;
-  const width = options.width ?? 800;
-  const height = options.height ?? 600;
+  const width = options.width ?? 1000;
+  const height = options.height ?? 750;
   const area = width * height;
-  const k = options.k ?? Math.sqrt(area / n) / 2;
+  const k = options.k ?? Math.sqrt(area / n);
   const rand = seededRandom(seed);
 
   // Initialize positions
@@ -225,7 +225,7 @@ export function springLayout(g: Graph, options: LayoutOptions = {}): Map<string,
       p.y = Math.max(0, Math.min(height, p.y));
     }
 
-    temperature *= 0.95;
+    temperature *= 0.97;
   }
 
   return positions;
