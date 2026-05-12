@@ -1,0 +1,17 @@
+[
+  {"name": "Alice Chen", "connection_to": "Acme Corp", "why": "CEO"},
+  {"name": "Bob Martinez", "connection_to": "Acme Corp", "why": "CTO"},
+  {"name": "Carol Singh", "connection_to": "Acme Corp", "why": "Board Member"},
+  {"name": "Acme Corp", "connection_to": "456 Market St, San Francisco", "why": "Headquarters"},
+  {"name": "Acme Corp", "connection_to": "BlueOak Ventures LLC", "why": "Series B investor"},
+  {"name": "Alice Chen", "connection_to": "BlueOak Ventures LLC", "why": "Limited Partner"},
+  {"name": "Dave Kim", "connection_to": "BlueOak Ventures LLC", "why": "Managing Partner"},
+  {"name": "Dave Kim", "connection_to": "Alice Chen", "why": "College roommate"},
+  {"name": "Bob Martinez", "connection_to": "123 Tech Park Dr, Austin", "why": "Satellite office"},
+  {"name": "Carol Singh", "connection_to": "Nexus Partners Ltd", "why": "Advisor"},
+  {"name": "Nexus Partners Ltd", "connection_to": "Acme Corp", "why": "Strategic partner"},
+  {"name": "Eve Johansson", "connection_to": "Nexus Partners Ltd", "why": "Co-founder"},
+  {"name": "Eve Johansson", "connection_to": "Carol Singh", "why": "Former colleague"},
+  {"name": "Frank Okafor", "connection_to": "456 Market St, San Francisco", "why": "Landlord"},
+  {"name": "Alice Chen", "connection_to": "Eve Johansson", "why": "Met at conference"}
+]

@@ -1,0 +1,30 @@
+{
+  "name": "network-chart",
+  "version": "1.0.0",
+  "description": "Generate network diagrams from connection data. Outputs draw.io XML and SVG. Zero dependencies.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "network-chart": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node --loader ts-node/esm src/index.ts",
+    "generate": "npx tsx src/index.ts data/connections.json",
+    "bundle": "esbuild src/browser.ts --bundle --format=iife --global-name=NetworkChart --outfile=dist/browser.js"
+  },
+  "keywords": [
+    "network",
+    "chart",
+    "diagram",
+    "drawio",
+    "graph"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^25.6.2",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.5.0"
+  }
+}

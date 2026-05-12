@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Chart Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; color: #16213e; }
+  .subtitle { color: #666; font-size: 14px; margin-bottom: 24px; }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #0f3460; }
+
+  /* Format table */
+  .format-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .format-table th {
+    background: #16213e; color: #fff; padding: 8px 12px;
+    text-align: left; font-weight: 600;
+  }
+  .format-table td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+  .format-table tr:last-child td { border-bottom: none; }
+  .format-table code { background: #f0f2f5; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  .required { color: #e74c3c; font-size: 11px; font-weight: 600; }
+  .optional { color: #888; font-size: 11px; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed #c8cdd4;
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: #0f3460;
+    background: #f8f9fc;
+  }
+  .upload-zone p { color: #666; font-size: 14px; }
+  .upload-zone .icon { font-size: 36px; margin-bottom: 8px; }
+  input[type="file"] { display: none; }
+
+  .file-info {
+    margin-top: 12px; padding: 10px 14px;
+    background: #e8f5e9; border-radius: 8px;
+    font-size: 13px; color: #2e7d32;
+    display: none;
+  }
+  .file-info.show { display: block; }
+
+  .error-msg {
+    margin-top: 12px; padding: 10px 14px;
+    background: #fdecea; border-radius: 8px;
+    font-size: 13px; color: #c62828;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* Preview */
+  .preview-section { display: none; }
+  .preview-section.show { display: block; }
+  .svg-container {
+    background: #fafafa; border: 1px solid #e0e0e0;
+    border-radius: 8px; overflow: auto;
+    max-height: 600px; text-align: center;
+  }
+  .svg-container svg { max-width: 100%; height: auto; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: none; transition: background 0.2s, transform 0.1s;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #0f3460; color: #fff; }
+  .btn-primary:hover { background: #16213e; }
+  .btn-outline { background: #fff; color: #0f3460; border: 2px solid #0f3460; }
+  .btn-outline:hover { background: #f0f2f5; }
+
+  /* Legend */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #555; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .stats { font-size: 13px; color: #555; margin-bottom: 12px; }
+
+  .footer { text-align: center; color: #999; font-size: 12px; margin-top: 32px; }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Network Chart Generator</h1>
+  <p class="subtitle">Upload a CSV file of connections — get a network diagram instantly. Works fully offline.</p>
+
+  <!-- Format docs -->
+  <div class="card">
+    <h2>CSV Format</h2>
+    <table class="format-table">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Required</th>
+          <th>Description</th>
+          <th>Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>name</code></td>
+          <td><span class="required">REQUIRED</span></td>
+          <td>Source person, company, or address</td>
+          <td><code>Alice Chen</code></td>
+        </tr>
+        <tr>
+          <td><code>connection_to</code></td>
+          <td><span class="required">REQUIRED</span></td>
+          <td>Target person, company, or address</td>
+          <td><code>Acme Corp</code></td>
+        </tr>
+        <tr>
+          <td><code>why</code></td>
+          <td><span class="required">REQUIRED</span></td>
+          <td>Reason for the connection</td>
+          <td><code>CEO</code></td>
+        </tr>
+        <tr>
+          <td><code>type</code></td>
+          <td><span class="optional">optional</span></td>
+          <td>Entity type override (<code>person</code>, <code>company</code>, <code>address</code>)</td>
+          <td><code>company</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px;font-size:12px;color:#888;">
+      Entity types are auto-detected: names containing Corp/Inc/LLC → company, street patterns → address, everything else → person.
+    </p>
+  </div>
+
+  <!-- Upload -->
+  <div class="card">
+    <h2>Upload CSV</h2>
+    <div class="upload-zone" id="uploadZone">
+      <div class="icon">📁</div>
+      <p>Drop a <strong>.csv</strong> file here or click to browse</p>
+      <p style="font-size:12px;color:#999;margin-top:4px;">Also accepts .json files</p>
+    </div>
+    <input type="file" id="fileInput" accept=".csv,.json">
+    <div class="file-info" id="fileInfo"></div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Preview -->
+  <div class="preview-section" id="previewSection">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="stats" id="stats"></div>
+      <div class="svg-container" id="svgContainer"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnDrawio">Download .drawio</button>
+        <button class="btn btn-outline" id="btnSvg">Download .svg</button>
+        <button class="btn btn-outline" id="btnOpenDrawio">Open in draw.io</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="card">
+    <h2>Legend</h2>
+    <div class="legend">
+      <span>👤 Person</span>
+      <span>🏢 Company</span>
+      <span>📍 Address</span>
+      <span style="color:#dae8fc;">■</span><span>Fewer links</span>
+      <span style="color:#f8cecc;">■</span><span>More links</span>
+    </div>
+  </div>
+
+  <p class="footer">All processing happens in your browser. No data is uploaded anywhere.</p>
+</div>
+
+<script src="dist/browser.js"></script>
+<script>
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileInfo = document.getElementById('fileInfo');
+  const errorMsg = document.getElementById('errorMsg');
+  const previewSection = document.getElementById('previewSection');
+  const svgContainer = document.getElementById('svgContainer');
+  const stats = document.getElementById('stats');
+  const btnDrawio = document.getElementById('btnDrawio');
+  const btnSvg = document.getElementById('btnSvg');
+  const btnOpenDrawio = document.getElementById('btnOpenDrawio');
+
+  let currentResult = null;
+  let currentFileName = 'network';
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+  });
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+  });
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  function handleFile(file) {
+    errorMsg.classList.remove('show');
+    fileInfo.classList.remove('show');
+    previewSection.classList.remove('show');
+
+    if (!file) return;
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext !== 'csv' && ext !== 'json') {
+      showError('Please upload a .csv or .json file.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = reader.result;
+        let result;
+
+        if (ext === 'json') {
+          const records = JSON.parse(text);
+          const csvHeader = 'name,connection_to,why,type\n';
+          const csvLines = records.map(r =>
+            [r.name || '', r.connection_to || '', r.why || '', r.type || ''].join(',')
+          ).join('\n');
+          result = NetworkChart.generateFromCsv(csvHeader + csvLines);
+        } else {
+          result = NetworkChart.generateFromCsv(text);
+        }
+
+        currentResult = result;
+        currentFileName = file.name.replace(/\.(csv|json)$/i, '');
+        showResult(result);
+      } catch (err) {
+        showError('Failed to parse file: ' + err.message);
+      }
+    };
+    reader.onerror = () => showError('Could not read file.');
+    reader.readAsText(file);
+  }
+
+  function showResult(result) {
+    if (result.nodeCount === 0) {
+      showError('No connections found in the file.');
+      return;
+    }
+
+    fileInfo.textContent = `Loaded ${result.nodeCount} nodes, ${result.edgeCount} connections`;
+    fileInfo.classList.add('show');
+
+    stats.textContent = `${result.nodeCount} nodes · ${result.edgeCount} connections`;
+    svgContainer.innerHTML = result.svg;
+    previewSection.classList.add('show');
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('show');
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  btnDrawio.addEventListener('click', () => {
+    if (currentResult) {
+      downloadFile(currentResult.drawio, currentFileName + '.drawio', 'application/xml');
+    }
+  });
+
+  function openInDrawio(xml) {
+    const win = window.open('https://app.diagrams.net/?client=1&splash=0&proto=json');
+
+    function onMessage(e) {
+      if (e.source !== win) return;
+      let msg = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      if (msg.event === 'init') {
+        win.postMessage(
+          JSON.stringify({ action: 'load', xml: xml, autosave: 0 }),
+          'https://app.diagrams.net'
+        );
+      }
+    }
+    window.addEventListener('message', onMessage);
+
+    // Clean up listener when window closes
+    const checkClosed = setInterval(() => {
+      if (win.closed) {
+        clearInterval(checkClosed);
+        window.removeEventListener('message', onMessage);
+      }
+    }, 500);
+  }
+
+  btnSvg.addEventListener('click', () => {
+    if (currentResult) {
+      downloadFile(currentResult.svg, currentFileName + '.svg', 'image/svg+xml');
+    }
+  });
+
+  btnOpenDrawio.addEventListener('click', () => {
+    if (currentResult) {
+      openInDrawio(currentResult.drawio);
+    }
+  });
+</script>
+</body>
+</html>

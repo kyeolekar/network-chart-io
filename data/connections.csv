@@ -1,0 +1,16 @@
+name,connection_to,why,type
+Alice Chen,Acme Corp,CEO,person
+Bob Martinez,Acme Corp,CTO,person
+Carol Singh,Acme Corp,Board Member,person
+Acme Corp,456 Market St San Francisco,Headquarters,company
+Acme Corp,BlueOak Ventures LLC,Series B investor,company
+Alice Chen,BlueOak Ventures LLC,Limited Partner,person
+Dave Kim,BlueOak Ventures LLC,Managing Partner,person
+Dave Kim,Alice Chen,College roommate,person
+Bob Martinez,123 Tech Park Dr Austin,Satellite office,person
+Carol Singh,Nexus Partners Ltd,Advisor,person
+Nexus Partners Ltd,Acme Corp,Strategic partner,company
+Eve Johansson,Nexus Partners Ltd,Co-founder,person
+Eve Johansson,Carol Singh,Former colleague,person
+Frank Okafor,456 Market St San Francisco,Landlord,person
+Alice Chen,Eve Johansson,Met at conference,person
